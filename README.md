@@ -14,6 +14,10 @@ Python pipeline converts your own Samsung Health export into the JSON the
 page reads. No accounts, no cloud, no tracking, no CDN — Chart.js is
 vendored locally.
 
+![Health Data Dashboard showing sample data: KPI cards for resting HR, sleep, steps, weight, SpO₂ and HRV above a heart-rate chart](docs/images/dashboard-overview.jpg)
+
+*The dashboard with its bundled sample data (90-day view, dark theme).*
+
 > ## ⚠️ Privacy: LAN-only, no authentication
 >
 > This dashboard serves **personal health data with no login at all**.

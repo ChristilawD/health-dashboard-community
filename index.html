@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Data Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script src="assets/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<header>
+  <div class="headwrap">
+    <div>
+      <h1>❤️ Health Data Dashboard</h1>
+      <div class="subtitle" id="subtitle">Samsung Health export · LAN-only</div>
+    </div>
+    <div class="controls" id="controls">
+      <button class="period-btn" data-days="3">3D</button>
+      <button class="period-btn" data-days="7">7D</button>
+      <button class="period-btn" data-days="30">30D</button>
+      <button class="period-btn active" data-days="90">90D</button>
+      <button class="period-btn" data-days="365">12M</button>
+      <button class="period-btn" data-days="all">All</button>
+      <input type="date" id="startDate" aria-label="Start date">
+      <span style="color:var(--muted)">–</span>
+      <input type="date" id="endDate" aria-label="End date">
+      <button class="apply" id="applyCustom">Apply</button>
+      <button class="theme" id="themeToggle" title="Toggle dark mode">🌙 Dark</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="loading" id="loading">Loading health data…</div>
+  <div id="content" style="display:none">
+
+  <div class="sample-banner hidden" id="sampleBanner">⚠️ Sample data — this dashboard is showing generated demo data, not real health records. Build your own data with <code>tools/build_health_data.py</code> (see README).</div>
+
+  <div class="baseline hidden" id="baselinePanel">
+    <h2><span id="baselineTitle">Baseline</span> <span class="pill info" id="baselineDate"></span></h2>
+    <div class="bl-grid" id="baselineGrid"></div>
+    <div class="bl-note" id="baselineNote"></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card" id="hrSection">
+    <h2>Heart rate</h2>
+    <p class="desc">Resting heart rate is the <b>sleeping HR</b> computed by Samsung (vitals.daily) where available — the best resting baseline. The raw 02:00–05:00 night average can run <i>higher</i> than the all-day mean and is biased (the watch samples more when there is movement), so it is shown for reference only.</p>
+    <p class="statsline" id="hrStats"></p>
+    <div class="chart-wrap tall"><canvas id="hrChart"></canvas></div>
+  </section>
+
+  <section class="card" id="sleepSection">
+    <h2>Sleep</h2>
+    <p class="desc">Watch-measured sleep, summed per night (nights are often split into 2 records).</p>
+    <p class="statsline" id="sleepStats"></p>
+    <div class="chart-wrap tall"><canvas id="sleepChart"></canvas></div>
+    <h2 style="margin-top:22px">Sleep stages</h2>
+    <p class="desc" id="stageDesc"></p>
+    <div class="chart-wrap"><canvas id="stageChart"></canvas></div>
+  </section>
+
+  <section class="card" id="stepsSection">
+    <h2>Steps &amp; activity</h2>
+    <p class="desc">Daily steps are the <b>maximum</b> pedometer row per day (multiple sources/devices report the same day). Bars are daily steps; the line is the 7-day rolling average.</p>
+    <p class="statsline" id="stepsStats"></p>
+    <div class="chart-wrap tall"><canvas id="stepsChart"></canvas></div>
+    <div class="grid2" style="margin-top:18px">
+      <div>
+        <h2 style="font-size:1rem">Active calories</h2>
+        <p class="statsline" id="calStats"></p>
+        <div class="chart-wrap short"><canvas id="calChart"></canvas></div>
+      </div>
+      <div>
+        <h2 style="font-size:1rem">Floors climbed</h2>
+        <p class="statsline" id="floorStats"></p>
+        <div class="chart-wrap short"><canvas id="floorChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="weightSection">
+    <h2>Weight</h2>
+    <p class="desc" id="weightDesc">Weigh-ins from Samsung Health. BMI is computed from each weigh-in's own recorded height when the export leaves BMI blank.</p>
+    <p class="statsline" id="weightStats"></p>
+    <div class="chart-wrap tall"><canvas id="weightChart"></canvas></div>
+    <div class="callout hidden" id="weightFlag"></div>
+  </section>
+
+  <section class="card hidden" id="waistSection">
+    <h2>Waist circumference</h2>
+    <p class="desc">Manual tape measurements from <code>data/waist.json</code> (see README). All measurements are shown regardless of the period filter above.</p>
+    <p class="statsline" id="waistStats"></p>
+    <div class="chart-wrap tall" id="waistChartWrap"><canvas id="waistChart"></canvas></div>
+  </section>
+
+  <section class="card" id="vitalsSection">
+    <h2>Blood oxygen, HRV, breathing &amp; skin temperature</h2>
+    <p class="desc">SpO₂ spot readings (watch). HRV, respiratory rate and skin temperature come from vitals.daily where present, with raw-file daily means otherwise. Availability depends on your watch model and Samsung Health version — empty charts usually mean the export has no such data.</p>
+    <div class="grid2">
+      <div><h2 style="font-size:1rem">SpO₂ (%)</h2><p class="statsline" id="spo2Stats"></p><div class="chart-wrap short"><canvas id="spo2Chart"></canvas></div></div>
+      <div><h2 style="font-size:1rem">HRV (ms)</h2><p class="statsline" id="hrvStats"></p><div class="chart-wrap short"><canvas id="hrvChart"></canvas></div></div>
+      <div><h2 style="font-size:1rem">Respiratory rate (/min)</h2><p class="statsline" id="respStats"></p><div class="chart-wrap short"><canvas id="respChart"></canvas></div></div>
+      <div><h2 style="font-size:1rem">Skin temperature (°C, sleep)</h2><p class="statsline" id="tempStats"></p><div class="chart-wrap short"><canvas id="tempChart"></canvas></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="scoresSection">
+    <h2>Vitality, training load &amp; heart-health scores</h2>
+    <p class="desc">Samsung-computed scores, where your export contains them. Coverage varies by device and region.</p>
+    <p class="statsline" id="scoreStats"></p>
+    <div class="grid2">
+      <div><h2 style="font-size:1rem">Vitality score</h2><div class="chart-wrap short"><canvas id="vitalityChart"></canvas></div></div>
+      <div><h2 style="font-size:1rem">Heart-health sub-scores</h2><div class="chart-wrap short"><canvas id="hhChart"></canvas></div></div>
+    </div>
+    <div class="callout info hidden" id="scoreNote" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card" id="exerciseSection">
+    <h2>Exercise</h2>
+    <p class="desc">Logged exercise sessions. Type codes other than 1001 (walking) are shown by code — Samsung does not document all type names in the export.</p>
+    <p class="statsline" id="exStats"></p>
+    <div style="overflow-x:auto"><table id="exTable">
+      <thead><tr><th>Date</th><th>Type</th><th class="num">Duration</th><th class="num">Distance</th><th class="num">Calories</th><th class="num">Mean HR</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card hidden" id="glucoseSection">
+      <h2>Blood glucose</h2>
+      <p class="desc">Spot readings from Samsung Health. Values as stored (mmol/L); mg/dL shown in tooltips.</p>
+      <p class="statsline" id="gluStats"></p>
+      <div class="chart-wrap short"><canvas id="gluChart"></canvas></div>
+    </section>
+    <section class="card hidden" id="stressSection">
+      <h2>Stress</h2>
+      <p class="desc">Stress score readings from Samsung Health.</p>
+      <p class="statsline" id="stressStats"></p>
+      <div class="chart-wrap short"><canvas id="stressChart"></canvas></div>
+    </section>
+  </div>
+
+  <section class="card hidden" id="hcSection">
+    <h2>Health Connect <span class="pill info">Separate source</span></h2>
+    <p class="desc" id="hcDesc">Data from Android Health Connect. These numbers are <b>not merged</b> into the Samsung export series above — they are a different feed and may disagree with it.</p>
+    <div class="callout hidden" id="hcCaveats"></div>
+    <div style="overflow-x:auto"><table id="hcTable">
+      <thead><tr><th>Date</th><th class="num">Avg HR</th><th class="num">Max HR</th><th class="num">Steps</th><th class="num">Distance</th><th class="num">Basal kcal</th><th class="num">Active kcal</th><th class="num">Total kcal</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="statsline" id="hcSleep" style="margin-top:12px"></p>
+  </section>
+
+  <section class="card" id="gapsSection">
+    <h2>Gaps &amp; caveats — what is NOT here</h2>
+    <ul class="tight" id="gapsList"></ul>
+    <p class="note">Days with no data are <b>unknown, not zero</b> — gaps in charts mean no data was recorded that day, not that the value was zero. Single heart-rate samples far outside your usual range are likely sensor artifacts; samples below 25 or above 220 bpm were excluded by the pipeline.</p>
+  </section>
+
+  <footer id="footer"></footer>
+  </div>
+</main>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

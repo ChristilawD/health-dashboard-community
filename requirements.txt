@@ -1,0 +1,4 @@
+# Only needed for tools/build_health_data.py (the dashboard itself is
+# static HTML/JS; tools/make_sample_data.py is standard-library only).
+pandas>=1.5
+numpy>=1.23

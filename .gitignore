@@ -1,0 +1,11 @@
+# Your real health data must never be committed. The bundled sample data
+# is tracked on purpose; if you build your own data into data/, these
+# rules keep the rebuilt files (and the SQLite copy) out of git.
+# NOTE: gitignore does not untrack already-tracked files — if you fork
+# this repo and replace data/ with real data, run:
+#   git rm -r --cached data/ && git commit
+# before pushing anywhere.
+data/health.db
+*.zip
+__pycache__/
+.DS_Store

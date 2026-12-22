@@ -1,0 +1,24 @@
+{
+  "sample_data": true,
+  "export_date": null,
+  "coverage": "2023-12-23 to 2026-12-21 (sample data)",
+  "generated": "2026-12-22",
+  "row_counts": {
+    "daily_days": 1095,
+    "weight_rows": 38,
+    "waist_rows": 27,
+    "exercise_rows": 471,
+    "glucose_rows": 24,
+    "stress_rows": 62,
+    "healthconnect_daily_rows": 9
+  },
+  "warnings": [
+    "This is generated sample data (seed 42); replace it with your own export."
+  ],
+  "methods": {
+    "sleep_stages": "Sample data: stage minutes are generated splits of total sleep.",
+    "missing": "Sample data includes unworn-watch days as null."
+  },
+  "implausible_flagged": [],
+  "disclaimer": "Sample data \u2014 not real health records. Watch data are consumer-device estimates, not clinical measurements."
+}

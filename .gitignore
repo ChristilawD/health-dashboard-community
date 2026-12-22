@@ -9,3 +9,6 @@ data/health.db
 *.zip
 __pycache__/
 .DS_Store
+# Health Connect raw deliveries + receiver token: never commit either.
+healthconnect-inbox/
+.env

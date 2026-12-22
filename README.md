@@ -137,20 +137,21 @@ keep it automatically.
 a JSON list of `{"date": "2026-01-05", "lb": 210.4}` (or `"kg"`), merged
 in with `--manual-weights manual_weights.json`.
 
-**Health Connect snapshot** (optional, shown as a separate panel, never
-merged into the Samsung series): supply JSON files shaped as a list of
-daily records (`date`, `hr_average_bpm`, `hr_max_bpm`, `step_count`,
-`distance_walking_running_meters`, `basal_energy_burned_kcal`,
-`active_energy_burned_kcal`, `total_energy_burned_kcal`) and/or sleep
-sessions (`start_datetime`, `end_datetime`, `sleep_*_duration_sec`):
+**Health Connect (automated, optional)** — shown as a separate panel,
+never merged into the Samsung series. Health Connect has no server
+API, so an exporter app on the phone pushes daily JSON to a small
+receiver that imports it automatically: set it up once, then it stays
+current hands-off. **Full step-by-step guide:
+[docs/health-connect.md](docs/health-connect.md)** — install the
+exporter, grant permissions, start the receiver
+(`docker compose --profile healthconnect up -d`), connect the
+webhook, verify. LAN only; never expose the receiver to the internet.
 
-```bash
-python3 tools/build_health_data.py --export <export.zip> \
-  --healthconnect-daily hc_daily.json --healthconnect-sleep hc_sleep.json
-```
-
-How you produce those files is up to you (Health Connect has no simple
-built-in export); the panel hides itself when they're absent.
+Manual alternative: `tools/import_health_connect.py --in <folder>`
+imports exporter daily-JSON files (or a webhook payload) into
+`data/healthconnect.json`, merging by date. The older
+`--healthconnect-daily/--healthconnect-sleep` build flags still work
+for pre-shaped JSON.
 
 ---
 

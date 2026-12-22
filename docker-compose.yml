@@ -14,3 +14,28 @@ services:
       - ./assets:/usr/share/nginx/html/assets:ro
       - ./data:/usr/share/nginx/html/data:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  # OPTIONAL: Health Connect webhook receiver (hands-off updates).
+  # Start everything together with:
+  #   HEALTH_CONNECT_TOKEN=$(openssl rand -hex 24) docker compose --profile healthconnect up -d
+  # (save that token — the exporter app needs the same value).
+  # The receiver is the ONLY writer of ./data; nginx above mounts it
+  # read-only. LAN ONLY: never port-forward 8890. See docs/health-connect.md.
+  health-connect-receiver:
+    image: python:3.13-alpine
+    container_name: health-connect-receiver
+    restart: unless-stopped
+    profiles: ["healthconnect"]
+    environment:
+      # Required: the receiver refuses to start without a token.
+      HEALTH_CONNECT_TOKEN: "${HEALTH_CONNECT_TOKEN:?set HEALTH_CONNECT_TOKEN}"
+    ports:
+      - "8890:8890"
+    volumes:
+      - ./tools:/app/tools:ro
+      - ./data:/app/data
+      - ./healthconnect-inbox:/app/healthconnect-inbox
+    working_dir: /app
+    command: ["python3", "tools/health_connect_webhook.py",
+              "--host", "0.0.0.0", "--port", "8890",
+              "--out", "data", "--inbox", "healthconnect-inbox"]

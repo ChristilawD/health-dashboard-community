@@ -56,6 +56,18 @@ active_energy_burned_kcal, total_energy_burned_kcal`; sleep sessions use
 sleep_core_duration_sec, sleep_deep_duration_sec, sleep_rem_duration_sec,
 sleep_awake_duration_sec`. All fields optional per record.
 
+Written by `tools/import_health_connect.py` (manually or via the
+webhook receiver — see [health-connect.md](health-connect.md)) from
+exporter daily JSON: `steps.total_steps` → `step_count`,
+`heart_rate.avg_bpm/max_bpm` → `hr_average_bpm/hr_max_bpm`,
+`distance.*meters` → `distance_walking_running_meters`,
+`active_calories`/`basal_calories`/`calories` totals → the energy
+fields, and `sleep.total_duration_minutes` + `sleep.sleep_stages`
+(Deep/Light/REM/Awake minutes) → a sleep aggregate entry keyed by
+`date` with `sleep_*_duration_sec` fields (no start/end times — the
+exporter only provides daily aggregates). Imports merge by date and
+are idempotent.
+
 ## `meta.json`
 
 `{sample_data, export_date, coverage, generated, row_counts, warnings[],

@@ -270,7 +270,7 @@ function render(){
     `<tr><td>${r.date}</td><td class="num">${r.hr_average_bpm==null?"—":r.hr_average_bpm.toFixed(1)}</td><td class="num">${r.hr_max_bpm==null?"—":r.hr_max_bpm.toFixed(0)}</td><td class="num">${r.step_count==null?"—":fmtNum(Math.round(r.step_count))}</td><td class="num">${r.distance_walking_running_meters==null?"—":fmtNum(Math.round(r.distance_walking_running_meters))+" m"}</td><td class="num">${r.basal_energy_burned_kcal==null?"—":fmtNum(Math.round(r.basal_energy_burned_kcal))}</td><td class="num">${r.active_energy_burned_kcal==null?"—":fmtNum(Math.round(r.active_energy_burned_kcal),1)}</td><td class="num">${r.total_energy_burned_kcal==null?"—":fmtNum(Math.round(r.total_energy_burned_kcal))}</td></tr>`).join("");
   const hs=HC&&HC.sleep_sessions&&HC.sleep_sessions.length?HC.sleep_sessions[HC.sleep_sessions.length-1]:null;
   $("hcSleep").innerHTML = hs
-    ? `Latest sleep session: <b>${hs.start_datetime} – ${hs.end_datetime}</b>`+
+    ? `Latest sleep session: <b>${hs.start_datetime?hs.start_datetime+" – "+hs.end_datetime:(hs.date||"")}</b>`+
       (hs.sleep_in_bed_duration_sec!=null?` · in bed ${fmtMin(hs.sleep_in_bed_duration_sec/60)}`:"")+
       (hs.sleep_core_duration_sec!=null?` · core ${fmtMin(hs.sleep_core_duration_sec/60)}`:"")+
       (hs.sleep_deep_duration_sec!=null?` · deep ${fmtMin(hs.sleep_deep_duration_sec/60)}`:"")+
